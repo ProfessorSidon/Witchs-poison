@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>女巫的毒药</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #2c1810 0%, #4a2c2a 50%, #2c1810 100%);
+            color: #f8e8d5;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(139, 69, 19, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(139, 69, 19, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(74, 44, 42, 0.8);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5), inset 0 0 50px rgba(139, 69, 19, 0.2);
+            border: 2px solid rgba(218, 165, 32, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: #daa520;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            font-family: 'Georgia', serif;
+            letter-spacing: 3px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #daa520;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .game-section {
+            margin-bottom: 30px;
+        }
+
+        /* 设置界面 */
+        .setup-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        label {
+            font-size: 1.2rem;
+            color: #f8e8d5;
+            text-align: center;
+        }
+
+        input[type="number"], select {
+            padding: 12px;
+            border: 2px solid #daa520;
+            border-radius: 10px;
+            background: rgba(248, 232, 213, 0.1);
+            color: #f8e8d5;
+            font-size: 1rem;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input[type="number"]:focus, select:focus {
+            box-shadow: 0 0 10px rgba(218, 165, 32, 0.5);
+            background: rgba(248, 232, 213, 0.2);
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(45deg, #daa520, #b8860b);
+            color: #2c1810;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 玩家信息 */
+        .player-info {
+            text-align: center;
+            font-size: 1.5rem;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(218, 165, 32, 0.1);
+            border-radius: 10px;
+            border: 1px solid #daa520;
+        }
+
+        /* 食物网格 */
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .food-item {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #8b4513, #a0522d);
+            border: 3px solid #daa520;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .food-item::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: rotate(45deg);
+            transition: all 0.6s ease;
+        }
+
+        .food-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(218, 165, 32, 0.4);
+        }
+
+        .food-item:hover::before {
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .food-item.selected {
+            background: linear-gradient(135deg, #dc143c, #8b0000);
+            border-color: #dc143c;
+            box-shadow: 0 0 20px rgba(220, 20, 60, 0.6);
+        }
+
+        .food-item.poison {
+            background: linear-gradient(135deg, #9400d3, #4b0082);
+            border-color: #9400d3;
+            box-shadow: 0 0 20px rgba(148, 0, 211, 0.6);
+        }
+
+        .food-item.safe {
+            background: linear-gradient(135deg, #32cd32, #006400);
+            border-color: #32cd32;
+        }
+
+        .food-item.eaten {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: scale(0.95);
+        }
+
+        .food-icon {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .food-name {
+            font-size: 0.9rem;
+            text-align: center;
+            padding: 0 5px;
+            color: #f8e8d5;
+        }
+        
+        .food-name-english {
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 0 5px;
+            color: #e0d0c0;
+            font-style: italic;
+        }
+
+        /* 消息显示 */
+        .message {
+            text-align: center;
+            font-size: 1.3rem;
+            padding: 20px;
+            margin: 20px 0;
+            background: rgba(218, 165, 32, 0.2);
+            border-radius: 15px;
+            border: 2px solid #daa520;
+            color: #f8e8d5;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 结果展示 */
+        .result {
+            text-align: center;
+            font-size: 1.5rem;
+            padding: 30px;
+            background: rgba(218, 165, 32, 0.2);
+            border-radius: 20px;
+            border: 3px solid #daa520;
+            margin: 30px 0;
+        }
+
+        .winner {
+            color: #32cd32;
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        /* 惩罚显示 */
+        .punishment {
+            text-align: center;
+            font-size: 1.2rem;
+            padding: 20px;
+            background: rgba(220, 20, 60, 0.2);
+            border-radius: 15px;
+            border: 2px solid #dc143c;
+            margin: 20px 0;
+            color: #ff6b6b;
+        }
+
+        /* 隐藏类 */
+        .hidden {
+            display: none;
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .pulse {
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            h2 {
+                font-size: 1.5rem;
+            }
+            
+            .food-grid {
+                grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+                gap: 10px;
+            }
+            
+            .food-item {
+                padding: 10px;
+            }
+            
+            .food-icon {
+                font-size: 1.5rem;
+            }
+            
+            .food-name {
+                font-size: 0.8rem;
+            }
+            
+            .food-name-english {
+                font-size: 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧙‍♀️ 女巫的毒药 🧙‍♀️<br><span style="font-size: 1.5rem;">Witch's Poison</span></h1>
+        
+        <!-- 游戏说明按钮 -->
+        <div style="text-align: center; margin-bottom: 20px;">
+            <button type="button" class="btn" onclick="toggleInstructions()">游戏说明<br><span style="font-size: 0.9rem;">Instructions</span></button>
+        </div>
+        
+        <!-- 游戏说明内容 -->
+        <div id="instructions" class="hidden" style="background: rgba(0, 0, 0, 0.7); padding: 20px; border-radius: 15px; margin-bottom: 20px; text-align: left;">
+            <h3 style="color: #daa520; margin-top: 0;">游戏规则<br><span style="font-size: 1.2rem;">Game Rules</span></h3>
+            <div style="color: #f8e8d5; line-height: 1.6;">
+                <p><strong>1. 游戏设置：</strong>选择2-6名玩家和2-20个食物项目。</p>
+                <p><strong>1. Setup:</strong> Choose 2-6 players and 2-20 food items.</p>
+                
+                <p><strong>2. 毒药选择：</strong>每位玩家依次选择一种食物作为毒药，其他玩家看不到。</p>
+                <p><strong>2. Poison Selection:</strong> Each player secretly selects one food item as poison.</p>
+                
+                <p><strong>3. 猜测阶段：</strong>玩家轮流品尝食物，尝试避免选中毒药。</p>
+                <p><strong>3. Guessing Phase:</strong> Players take turns tasting food items, trying to avoid poison.</p>
+                
+                <p><strong>4. 中毒惩罚：</strong>如果品尝到毒药，玩家需要完成一个惩罚并退出游戏。</p>
+                <p><strong>4. Poison Punishment:</strong> If a player tastes poison, they must complete a punishment and exit the game.</p>
+                
+                <p><strong>5. 游戏结束：</strong>当所有毒药都被发现或只剩一名玩家时，游戏结束。</p>
+                <p><strong>5. Game End:</strong> The game ends when all poisons are found or only one player remains.</p>
+            </div>
+        </div>
+        
+        <!-- 游戏设置界面 -->
+        <div id="setup-section" class="game-section">
+            <h2>游戏设置<br><span style="font-size: 1.2rem;">Game Setup</span></h2>
+            <form class="setup-form">
+                <div class="form-group">
+                    <label for="player-count">选择玩家数量 (2-6)<br><span style="font-size: 0.9rem; opacity: 0.8;">Select Players (2-6)</span></label>
+                    <input type="number" id="player-count" min="2" max="6" value="3">
+                </div>
+                
+                <div class="form-group">
+                    <label for="food-count">选择食物项目 (2-20)<br><span style="font-size: 0.9rem; opacity: 0.8;">Select Food Items (2-20)</span></label>
+                    <input type="number" id="food-count" min="2" max="20" value="8">
+                </div>
+                
+                <div class="form-group">
+                    <label for="food-theme">选择食物主题<br><span style="font-size: 0.9rem; opacity: 0.8;">Select Food Theme</span></label>
+                    <select id="food-theme">
+                        <option value="mixed">混合食物 | Mixed</option>
+                        <option value="fruits">水果 | Fruits</option>
+                        <option value="vegetables">蔬菜 | Vegetables</option>
+                        <option value="candy">糖果 | Candy</option>
+                    </select>
+                </div>
+                
+                <div style="text-align: center;">
+                    <button type="button" class="btn" onclick="startGame()">开始游戏<br><span style="font-size: 0.9rem;">Start Game</span></button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- 毒药选择界面 -->
+        <div id="selection-section" class="game-section hidden">
+            <div class="player-info" id="current-player-info"></div>
+            <div class="message" id="selection-message">请选择你的毒药...<br><span style="font-size: 1rem; opacity: 0.8;">Choose your poison...</span></div>
+            <div class="food-grid" id="selection-grid"></div>
+            <div style="text-align: center;">
+                <button type="button" class="btn" id="confirm-poison-btn" onclick="confirmPoison()" disabled>确认选择<br><span style="font-size: 0.9rem;">Confirm</span></button>
+            </div>
+        </div>
+        
+        <!-- 猜测阶段界面 -->
+        <div id="guess-section" class="game-section hidden">
+            <div class="player-info" id="guess-player-info"></div>
+            <div class="message" id="guess-message">请点击食物品尝...<br><span style="font-size: 1rem; opacity: 0.8;">Click to taste...</span></div>
+            <div class="food-grid" id="guess-grid"></div>
+            <div class="punishment hidden" id="punishment"></div>
+        </div>
+        
+        <!-- 游戏结束界面 -->
+        <div id="end-section" class="game-section hidden">
+            <div class="result">
+                <h2>游戏结束！<br><span style="font-size: 1.2rem;">Game Over!</span></h2>
+                <div class="winner" id="winner-name"></div>
+                <div id="game-stats"></div>
+            </div>
+            <div style="text-align: center;">
+                <button type="button" class="btn" onclick="restartGame()">重新开始<br><span style="font-size: 0.9rem;">Restart</span></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 游戏数据
+        let gameData = {
+            playerCount: 3,
+            foodCount: 8,
+            currentPlayer: 0,
+            selectedPoison: null,
+            poisons: [],
+            eatenFoods: [],
+            activePlayers: [],
+            gameState: 'setup', // setup, selection, guess, end
+            foodItems: [],
+            foodTheme: 'mixed'
+        };
+
+        // 食物主题数据
+        const foodThemes = {
+            mixed: [
+                { name: '苹果', icon: '🍎' },
+                { name: '香蕉', icon: '🍌' },
+                { name: '葡萄', icon: '🍇' },
+                { name: '草莓', icon: '🍓' },
+                { name: '橙子', icon: '🍊' },
+                { name: '胡萝卜', icon: '🥕' },
+                { name: '番茄', icon: '🍅' },
+                { name: '黄瓜', icon: '🥒' },
+                { name: '巧克力', icon: '🍫' },
+                { name: '糖果', icon: '🍬' },
+                { name: '蛋糕', icon: '🍰' },
+                { name: '饼干', icon: '🍪' },
+                { name: '冰淇淋', icon: '🍦' },
+                { name: '汉堡', icon: '🍔' },
+                { name: '披萨', icon: '🍕' },
+                { name: '热狗', icon: '🌭' },
+                { name: '薯条', icon: '🍟' },
+                { name: '寿司', icon: '🍣' },
+                { name: '面条', icon: '🍜' },
+                { name: '米饭', icon: '🍚' }
+            ],
+            fruits: [
+                { name: '苹果', icon: '🍎' },
+                { name: '香蕉', icon: '🍌' },
+                { name: '葡萄', icon: '🍇' },
+                { name: '草莓', icon: '🍓' },
+                { name: '橙子', icon: '🍊' },
+                { name: '柠檬', icon: '🍋' },
+                { name: '西瓜', icon: '🍉' },
+                { name: '桃子', icon: '🍑' },
+                { name: '樱桃', icon: '🍒' },
+                { name: '梨', icon: '🍐' },
+                { name: '菠萝', icon: '🍍' },
+                { name: '芒果', icon: '🥭' },
+                { name: '猕猴桃', icon: '🥝' },
+                { name: '椰子', icon: '🥥' },
+                { name: '石榴', icon: '🍈' },
+                { name: '蓝莓', icon: '🫐' },
+                { name: '覆盆子', icon: '🍇' },
+                { name: '柚子', icon: '🍊' },
+                { name: '李子', icon: '🍑' },
+                { name: '杏子', icon: '🍑' }
+            ],
+            vegetables: [
+                { name: '胡萝卜', icon: '🥕' },
+                { name: '番茄', icon: '🍅' },
+                { name: '黄瓜', icon: '🥒' },
+                { name: '西兰花', icon: '🥦' },
+                { name: '菠菜', icon: '🥬' },
+                { name: '生菜', icon: '🥬' },
+                { name: '洋葱', icon: '🧅' },
+                { name: '大蒜', icon: '🧄' },
+                { name: '土豆', icon: '🥔' },
+                { name: '红薯', icon: '🍠' },
+                { name: '南瓜', icon: '🎃' },
+                { name: '茄子', icon: '🍆' },
+                { name: '辣椒', icon: '🌶️' },
+                { name: '青椒', icon: '🫑' },
+                { name: '芦笋', icon: '🌱' },
+                { name: '玉米', icon: '🌽' },
+                { name: '豌豆', icon: '🫛' },
+                { name: '蘑菇', icon: '🍄' },
+                { name: '甜菜', icon: '🥔' },
+                { name: '芹菜', icon: '🥬' }
+            ],
+            candy: [
+                { name: '糖果', icon: '🍬' },
+                { name: '巧克力', icon: '🍫' },
+                { name: '棒棒糖', icon: '🍭' },
+                { name: '棉花糖', icon: '🍬' },
+                { name: '口香糖', icon: '🟢' },
+                { name: '硬糖', icon: '🍬' },
+                { name: '软糖', icon: '🍬' },
+                { name: '巧克力棒', icon: '🍫' },
+                { name: '夹心糖', icon: '🍬' },
+                { name: '彩虹糖', icon: '🌈' },
+                { name: '薄荷糖', icon: '🍃' },
+                { name: '水果糖', icon: '🍬' },
+                { name: '奶糖', icon: '🥛' },
+                { name: '牛轧糖', icon: '🍬' },
+                { name: '焦糖', icon: '🍯' },
+                { name: '太妃糖', icon: '🍬' },
+                { name: '口香糖球', icon: '🟣' },
+                { name: '泡泡糖', icon: '🟡' },
+                { name: '巧克力豆', icon: '🍫' },
+                { name: '糖霜', icon: '🧁' }
+            ]
+        };
+
+        // 惩罚列表
+        const punishments = [
+            '学猫叫三声',
+            '做五个俯卧撑',
+            '喝一杯水',
+            '唱一句歌词',
+            '说一个笑话',
+            '模仿一个动物',
+            '跳一段舞蹈',
+            '背一首诗',
+            '做一个鬼脸',
+            '夸夸旁边的人'
+        ];
+
+        // 开始游戏
+        function startGame() {
+            // 获取设置
+            gameData.playerCount = parseInt(document.getElementById('player-count').value);
+            gameData.foodCount = parseInt(document.getElementById('food-count').value);
+            gameData.foodTheme = document.getElementById('food-theme').value;
+            
+            // 初始化玩家
+            gameData.activePlayers = Array.from({ length: gameData.playerCount }, (_, i) => i);
+            gameData.poisons = new Array(gameData.playerCount).fill(null);
+            
+            // 初始化食物
+            const allFoods = foodThemes[gameData.foodTheme];
+            const shuffledFoods = [...allFoods].sort(() => Math.random() - 0.5);
+            gameData.foodItems = shuffledFoods.slice(0, gameData.foodCount);
+            
+            // 切换到选择阶段
+            gameData.gameState = 'selection';
+            gameData.currentPlayer = 0;
+            
+            // 显示选择界面
+            showSection('selection-section');
+            updateSelectionScreen();
+        }
+
+        // 更新选择界面
+        function updateSelectionScreen() {
+            document.getElementById('current-player-info').innerHTML = `玩家 ${gameData.currentPlayer + 1} 的回合<br><span style="font-size: 1rem; opacity: 0.8;">Player ${gameData.currentPlayer + 1}'s Turn</span>`;
+            document.getElementById('selection-message').innerHTML = '请选择你的毒药...<br><span style="font-size: 1rem; opacity: 0.8;">Choose your poison...</span>';
+            
+            // 创建食物网格
+            const grid = document.getElementById('selection-grid');
+            grid.innerHTML = '';
+            
+            gameData.foodItems.forEach((food, index) => {
+                const foodElement = document.createElement('div');
+                foodElement.className = 'food-item';
+                foodElement.innerHTML = `
+                    <div class="food-icon">${food.icon}</div>
+                    <div class="food-name">${food.name}</div>
+                    <div class="food-name-english">${getEnglishFoodName(food.name)}</div>
+                `;
+                foodElement.onclick = () => selectFoodForPoison(index);
+                grid.appendChild(foodElement);
+            });
+        }
+
+        // 选择毒药
+        function selectFoodForPoison(index) {
+            // 移除之前的选择
+            document.querySelectorAll('#selection-grid .food-item.selected').forEach(item => {
+                item.classList.remove('selected');
+            });
+            
+            // 选择当前食物
+            const foodElement = document.querySelectorAll('#selection-grid .food-item')[index];
+            foodElement.classList.add('selected');
+            
+            gameData.selectedPoison = index;
+            document.getElementById('confirm-poison-btn').disabled = false;
+        }
+
+        // 确认毒药选择
+        function confirmPoison() {
+            if (gameData.selectedPoison === null) return;
+            
+            // 保存毒药选择
+            gameData.poisons[gameData.currentPlayer] = gameData.selectedPoison;
+            gameData.selectedPoison = null;
+            
+            // 检查是否所有玩家都已选择
+            if (gameData.currentPlayer < gameData.playerCount - 1) {
+                // 下一位玩家
+                gameData.currentPlayer++;
+                updateSelectionScreen();
+            } else {
+                // 所有玩家选择完成，进入猜测阶段
+                gameData.gameState = 'guess';
+                gameData.currentPlayer = 0;
+                gameData.eatenFoods = [];
+                
+                showSection('guess-section');
+                updateGuessScreen();
+            }
+        }
+
+        // 更新猜测界面
+        function updateGuessScreen() {
+            document.getElementById('guess-player-info').innerHTML = `玩家 ${gameData.currentPlayer + 1} 的回合<br><span style="font-size: 1rem; opacity: 0.8;">Player ${gameData.currentPlayer + 1}'s Turn</span>`;
+            document.getElementById('guess-message').innerHTML = '请点击食物品尝...<br><span style="font-size: 1rem; opacity: 0.8;">Click to taste...</span>';
+            document.getElementById('punishment').classList.add('hidden');
+            
+            // 创建食物网格
+            const grid = document.getElementById('guess-grid');
+            grid.innerHTML = '';
+            
+            gameData.foodItems.forEach((food, index) => {
+                const foodElement = document.createElement('div');
+                foodElement.className = 'food-item';
+                
+                // 检查食物状态
+                if (gameData.eatenFoods.includes(index)) {
+                    foodElement.classList.add('eaten');
+                    
+                    // 标记为毒药或安全
+                    if (gameData.poisons.includes(index)) {
+                        foodElement.classList.add('poison');
+                    } else {
+                        foodElement.classList.add('safe');
+                    }
+                    
+                    foodElement.style.cursor = 'not-allowed';
+                } else {
+                    foodElement.onclick = () => tasteFood(index);
+                }
+                
+                foodElement.innerHTML = `
+                    <div class="food-icon">${food.icon}</div>
+                    <div class="food-name">${food.name}</div>
+                    <div class="food-name-english">${getEnglishFoodName(food.name)}</div>
+                `;
+                grid.appendChild(foodElement);
+            });
+        }
+
+        // 品尝食物
+        function tasteFood(index) {
+            // 标记食物为已食用
+            gameData.eatenFoods.push(index);
+            
+            // 检查是否是毒药
+            if (gameData.poisons.includes(index)) {
+                // 添加毒药选择提示
+                alert(`玩家 ${gameData.currentPlayer + 1} 选中了毒药！退出游戏
+Player ${gameData.currentPlayer + 1} selected poison! Exit game`);
+                
+                // 玩家中毒
+                const punishmentText = getRandomPunishment();
+                const punishmentElement = document.getElementById('punishment');
+                punishmentElement.innerHTML = `你中毒了！请完成惩罚：${punishmentText}<br><span style="font-size: 1rem; opacity: 0.8;">You're poisoned! Punishment: ${punishmentText}</span>`;
+                punishmentElement.classList.remove('hidden');
+                punishmentElement.classList.add('fade-in');
+                
+                // 移除该玩家
+                const playerIndex = gameData.activePlayers.indexOf(gameData.currentPlayer);
+                if (playerIndex > -1) {
+                    gameData.activePlayers.splice(playerIndex, 1);
+                }
+                
+                // 检查游戏是否结束
+                if (gameData.activePlayers.length <= 1) {
+                    endGame();
+                    return;
+                }
+            } else {
+                // 安全食物，继续游戏
+                document.getElementById('guess-message').innerHTML = '安全！继续游戏...<br><span style="font-size: 1rem; opacity: 0.8;">Safe! Continue...</span>';
+            }
+            
+            // 检查是否所有毒药都被发现
+            const foundPoisons = gameData.poisons.filter(poison => gameData.eatenFoods.includes(poison));
+            if (foundPoisons.length === gameData.poisons.length) {
+                endGame();
+                return;
+            }
+            
+            // 下一位玩家
+            nextGuessPlayer();
+        }
+
+        // 下一位猜测玩家
+        function nextGuessPlayer() {
+            // 找到下一位活跃玩家
+            let nextPlayerIndex = gameData.activePlayers.indexOf(gameData.currentPlayer) + 1;
+            if (nextPlayerIndex >= gameData.activePlayers.length) {
+                nextPlayerIndex = 0;
+            }
+            
+            gameData.currentPlayer = gameData.activePlayers[nextPlayerIndex];
+            updateGuessScreen();
+        }
+
+        // 获取随机惩罚
+        function getRandomPunishment() {
+            return punishments[Math.floor(Math.random() * punishments.length)];
+        }
+
+        // 游戏结束
+        function endGame() {
+            gameData.gameState = 'end';
+            showSection('end-section');
+            
+            // 显示结果
+            let winner;
+            if (gameData.activePlayers.length === 1) {
+                winner = gameData.activePlayers[0];
+            } else {
+                // 所有毒药被发现，剩余玩家都是赢家
+                winner = gameData.activePlayers[0];
+            }
+            
+            document.getElementById('winner-name').innerHTML = `<span>🎉 玩家 ${winner + 1} 获胜！ 🎉</span><br><span style="font-size: 1.2rem;">🎉 Player ${winner + 1} Wins! 🎉</span>`;
+            
+            // 显示毒药选择者信息
+            let poisonInfo = '<h3 style="color: #daa520; margin: 20px 0;">毒药选择者<br><span style="font-size: 1.2rem;">Poison Selectors</span></h3><div style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: center;">';
+            gameData.poisons.forEach((poisonIndex, playerIndex) => {
+                if (poisonIndex !== null) {
+                    const food = gameData.foodItems[poisonIndex];
+                    poisonInfo += `
+                        <div style="background: rgba(148, 0, 211, 0.2); border: 2px solid #9400d3; border-radius: 10px; padding: 10px; min-width: 150px; text-align: center;">
+                            <p><strong>玩家 ${playerIndex + 1}</strong></p>
+                            <p><strong>Player ${playerIndex + 1}</strong></p>
+                            <p style="font-size: 1.5rem;">${food.icon}</p>
+                            <p>${food.name}</p>
+                            <p style="font-size: 0.9rem; opacity: 0.8;">${getEnglishFoodName(food.name)}</p>
+                        </div>
+                    `;
+                }
+            });
+            poisonInfo += '</div>';
+            
+            // 显示统计信息
+            const stats = document.getElementById('game-stats');
+            stats.innerHTML = `
+                ${poisonInfo}
+                <h3 style="color: #daa520; margin: 30px 0 15px;">游戏统计<br><span style="font-size: 1.2rem;">Game Statistics</span></h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div style="background: rgba(218, 165, 32, 0.1); padding: 10px; border-radius: 10px;">
+                        <p>总玩家数: ${gameData.playerCount}</p>
+                        <p style="font-size: 0.9rem; opacity: 0.8;">Total Players: ${gameData.playerCount}</p>
+                    </div>
+                    <div style="background: rgba(218, 165, 32, 0.1); padding: 10px; border-radius: 10px;">
+                        <p>食物项目数: ${gameData.foodCount}</p>
+                        <p style="font-size: 0.9rem; opacity: 0.8;">Food Items: ${gameData.foodCount}</p>
+                    </div>
+                    <div style="background: rgba(218, 165, 32, 0.1); padding: 10px; border-radius: 10px;">
+                        <p>毒药数量: ${gameData.poisons.length}</p>
+                        <p style="font-size: 0.9rem; opacity: 0.8;">Poison Count: ${gameData.poisons.length}</p>
+                    </div>
+                    <div style="background: rgba(218, 165, 32, 0.1); padding: 10px; border-radius: 10px;">
+                        <p>存活玩家: ${gameData.activePlayers.length}</p>
+                        <p style="font-size: 0.9rem; opacity: 0.8;">Surviving Players: ${gameData.activePlayers.length}</p>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 获取食物英文名称
+        function getEnglishFoodName(chineseName) {
+            const foodMap = {
+                '苹果': 'Apple', '香蕉': 'Banana', '葡萄': 'Grape', '草莓': 'Strawberry',
+                '橙子': 'Orange', '胡萝卜': 'Carrot', '番茄': 'Tomato', '黄瓜': 'Cucumber',
+                '巧克力': 'Chocolate', '糖果': 'Candy', '蛋糕': 'Cake', '饼干': 'Cookie',
+                '冰淇淋': 'Ice Cream', '汉堡': 'Hamburger', '披萨': 'Pizza', '热狗': 'Hot Dog',
+                '薯条': 'French Fries', '寿司': 'Sushi', '面条': 'Noodles', '米饭': 'Rice',
+                '柠檬': 'Lemon', '西瓜': 'Watermelon', '桃子': 'Peach', '樱桃': 'Cherry',
+                '梨': 'Pear', '菠萝': 'Pineapple', '芒果': 'Mango', '猕猴桃': 'Kiwi',
+                '椰子': 'Coconut', '石榴': 'Pomegranate', '蓝莓': 'Blueberry', '覆盆子': 'Raspberry',
+                '柚子': 'Grapefruit', '李子': 'Plum', '杏子': 'Apricot', '西兰花': 'Broccoli',
+                '菠菜': 'Spinach', '生菜': 'Lettuce', '洋葱': 'Onion', '大蒜': 'Garlic',
+                '土豆': 'Potato', '红薯': 'Sweet Potato', '南瓜': 'Pumpkin', '茄子': 'Eggplant',
+                '辣椒': 'Chili Pepper', '青椒': 'Bell Pepper', '芦笋': 'Asparagus', '玉米': 'Corn',
+                '豌豆': 'Peas', '蘑菇': 'Mushroom', '甜菜': 'Beetroot', '芹菜': 'Celery',
+                '棒棒糖': 'Lollipop', '棉花糖': 'Marshmallow', '口香糖': 'Gum', '硬糖': 'Hard Candy',
+                '软糖': 'Gummy Candy', '巧克力棒': 'Chocolate Bar', '夹心糖': 'Filled Candy',
+                '彩虹糖': 'Rainbow Candy', '薄荷糖': 'Mint', '水果糖': 'Fruit Candy', '奶糖': 'Milk Candy',
+                '牛轧糖': 'Nougat', '焦糖': 'Caramel', '太妃糖': 'Toffee', '口香糖球': 'Gumball',
+                '泡泡糖': 'Bubble Gum', '巧克力豆': 'Chocolate Chip', '糖霜': 'Frosting'
+            };
+            return foodMap[chineseName] || chineseName;
+        }
+
+        // 重新开始游戏
+        function restartGame() {
+            gameData = {
+                playerCount: 3,
+                foodCount: 8,
+                currentPlayer: 0,
+                selectedPoison: null,
+                poisons: [],
+                eatenFoods: [],
+                activePlayers: [],
+                gameState: 'setup',
+                foodItems: [],
+                foodTheme: 'mixed'
+            };
+            
+            showSection('setup-section');
+        }
+
+        // 显示指定界面
+        function showSection(sectionId) {
+            // 隐藏所有界面
+            document.querySelectorAll('.game-section').forEach(section => {
+                section.classList.add('hidden');
+                section.classList.remove('fade-in');
+            });
+            
+            // 显示目标界面
+            const section = document.getElementById(sectionId);
+            section.classList.remove('hidden');
+            setTimeout(() => section.classList.add('fade-in'), 10);
+        }
+        
+        // 切换游戏说明显示
+        function toggleInstructions() {
+            const instructionsElement = document.getElementById('instructions');
+            instructionsElement.classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>
